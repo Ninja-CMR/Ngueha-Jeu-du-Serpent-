@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # NGEHA — Jeu Snake mobile
 
 > NGEHA est un jeu mobile Flutter comprenant un mode classique et un mode histoire. Cette documentation décrit l'état réellement constaté dans le dépôt au 30 novembre 2026 ainsi que l'organisation technique prévue.
@@ -729,3 +730,7 @@ docs/
 10. Valider officiellement les conventions Git, branches et Pull Requests.
 11. Centraliser les maquettes et le guide de direction artistique dans le dépôt.
 12. Ajouter une stratégie CI minimale : formatage, analyse, tests et compilation Android.
+=======
+# Ngueha-Jeu-du-Serpent-
+Jeu de serpent classique contextualisée camerounais , avec l'histoire de Ngueha qui est un serpent qui au fil du temps cherche l'amour de sa vie 
+>>>>>>> origin/main
