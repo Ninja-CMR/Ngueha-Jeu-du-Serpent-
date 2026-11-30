@@ -1,0 +1,37 @@
+import 'package:go_router/go_router.dart';
+
+import '../../features/classic/pages/classic_placeholder_page.dart';
+import '../../features/home/pages/home_page.dart';
+import '../../features/profile/pages/profile_placeholder_page.dart';
+import '../../features/settings/pages/settings_placeholder_page.dart';
+import '../../features/story/pages/story_placeholder_page.dart';
+
+GoRouter createAppRouter({required int playerId, required String pseudo}) {
+  return GoRouter(
+    initialLocation: '/',
+    routes: <RouteBase>[
+      GoRoute(
+        path: '/',
+        builder: (context, state) =>
+            HomePage(playerId: playerId, pseudo: pseudo),
+      ),
+      GoRoute(
+        path: '/classic',
+        builder: (context, state) => const ClassicPlaceholderPage(),
+      ),
+      GoRoute(
+        path: '/story',
+        builder: (context, state) => const StoryPlaceholderPage(),
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) =>
+            ProfilePlaceholderPage(playerId: playerId, pseudo: pseudo),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsPlaceholderPage(),
+      ),
+    ],
+  );
+}
