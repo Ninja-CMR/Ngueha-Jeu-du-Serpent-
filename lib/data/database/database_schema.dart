@@ -1,3 +1,5 @@
+import 'package:sqflite/sqflite.dart';
+
 class DatabaseSchema {
   static const int currentVersion = 1;
 
@@ -110,7 +112,8 @@ class DatabaseSchema {
     'CREATE INDEX IF NOT EXISTS idx_missions_chapitre ON missions(id_chapitre)',
   ];
 
-  static const String partyModeTrigger = '''
+  // This trigger is present in the validated SQLiteStudio reference database.
+  static const String partyModeUpdateTrigger = '''
     CREATE TRIGGER IF NOT EXISTS trg_parties_mode_mission_update
     BEFORE UPDATE OF id_mode, id_mission ON parties
     FOR EACH ROW
@@ -126,19 +129,12 @@ class DatabaseSchema {
     END
   ''';
 
-  static const String partyModeInsertTrigger = '''
-    CREATE TRIGGER IF NOT EXISTS trg_parties_mode_mission_insert
-    BEFORE INSERT ON parties
-    FOR EACH ROW
-    BEGIN
-      SELECT CASE
-        WHEN (SELECT code_mode FROM modes_jeu WHERE id_mode = NEW.id_mode) = 'CLASSIC'
-          AND NEW.id_mission IS NOT NULL
-        THEN RAISE(ABORT, 'Une partie classique ne peut pas etre associee a une mission.')
-        WHEN (SELECT code_mode FROM modes_jeu WHERE id_mode = NEW.id_mode) = 'STORY'
-          AND NEW.id_mission IS NULL
-        THEN RAISE(ABORT, 'Une partie histoire doit etre associee a une mission.')
-      END;
-    END
-  ''';
+  static Future<void> runMigrations(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    // Version 1 is the initial schema. Add one incremental method per version:
+    // migration 2 (1 -> 2), migration 3 (2 -> 3), etc. Never recreate tables.
+  }
 }
