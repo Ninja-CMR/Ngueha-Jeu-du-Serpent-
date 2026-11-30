@@ -7,48 +7,67 @@ import 'package:sqflite/sqflite.dart';
 import 'database_schema.dart';
 
 class AppDatabase {
-  AppDatabase({DatabaseFactory? databaseFactory})
-    : _databaseFactory = databaseFactory;
+  AppDatabase({
+    DatabaseFactory? databaseFactory,
+    String databaseName = 'ngeha.db',
+    String? databasePathOverride,
+  }) : _databaseFactory = databaseFactory,
+       _databaseName = databaseName,
+       _databasePathOverride = databasePathOverride;
 
   final DatabaseFactory? _databaseFactory;
+  final String _databaseName;
+  final String? _databasePathOverride;
   Database? _database;
+  Future<Database>? _openingDatabase;
 
-  Future<Database> get database async {
-    final current = _database;
-    if (current != null) return current;
+  Future<Database> get database => _openingDatabase ??= _openDatabase();
 
-    final factory = _databaseFactory ?? databaseFactory;
-    String databasePath;
+  Future<Database> _openDatabase() async {
+    try {
+      final factory = _databaseFactory ?? databaseFactory;
+      String databasePath;
 
-    if (_databaseFactory == null) {
-      final documents = await getApplicationDocumentsDirectory();
-      databasePath = path.join(documents.path, 'ngeha.db');
-    } else {
-      databasePath = 'ngeha.db';
+      if (_databasePathOverride != null) {
+        databasePath = _databasePathOverride;
+      } else if (_databaseFactory == null) {
+        final documents = await getApplicationDocumentsDirectory();
+        databasePath = path.join(documents.path, _databaseName);
+      } else {
+        databasePath = _databaseName;
+      }
+
+      _database = await factory.openDatabase(
+        databasePath,
+        options: OpenDatabaseOptions(
+          version: DatabaseSchema.currentVersion,
+          onConfigure: (db) async {
+            await db.execute('PRAGMA foreign_keys = ON');
+          },
+          onCreate: (db, version) async {
+            await _createSchema(db);
+          },
+          onOpen: (db) async {
+            await _initializeReferenceData(db);
+          },
+          onUpgrade: (db, oldVersion, newVersion) async {
+            await DatabaseSchema.runMigrations(db, oldVersion, newVersion);
+          },
+        ),
+      );
+
+      return _database!;
+    } catch (_) {
+      _openingDatabase = null;
+      rethrow;
     }
-
-    _database = await factory.openDatabase(
-      databasePath,
-      options: OpenDatabaseOptions(
-        version: DatabaseSchema.currentVersion,
-        onConfigure: (db) async {
-          await db.execute('PRAGMA foreign_keys = ON');
-        },
-        onCreate: (db, version) async {
-          await _createSchema(db);
-        },
-        onUpgrade: (db, oldVersion, newVersion) async {
-          // Les migrations futures seront placées dans migrations/.
-        },
-      ),
-    );
-
-    return _database!;
   }
 
   Future<void> close() async {
-    await _database?.close();
+    final database = _database;
     _database = null;
+    _openingDatabase = null;
+    await database?.close();
   }
 
   Future<void> _createSchema(Database db) async {
@@ -58,8 +77,11 @@ class AppDatabase {
     for (final statement in DatabaseSchema.indexStatements) {
       await db.execute(statement);
     }
-    await db.execute(DatabaseSchema.partyModeTrigger);
+    await db.execute(DatabaseSchema.partyModeUpdateTrigger);
+    await _initializeReferenceData(db);
+  }
 
+  Future<void> _initializeReferenceData(Database db) async {
     await db.rawInsert(
       "INSERT OR IGNORE INTO modes_jeu(code_mode, nom_mode, description) "
       "VALUES (?, ?, ?)",

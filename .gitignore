@@ -43,3 +43,12 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+
+# SQLite journal files
+*.db-journal
+*.sqlite-journal
