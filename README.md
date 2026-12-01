@@ -45,7 +45,7 @@ Jeu de serpent classique contextualisée camerounais , avec l'histoire de Ngueha
 | Chapitres et missions | **Partiellement prévu** | Tables présentes ; aucune donnée narrative visible |
 | Progression des missions | **Partiellement prévu** | Table `progressions_missions` présente ; aucune logique visible |
 | Application Flutter | **Non implémenté dans le dépôt fourni** | Aucun projet Flutter détecté |
-| GameEngine | **Non implémenté dans le dépôt fourni** | Aucun fichier Dart détecté |
+| GameEngine | **Implémenté** | Moteur Snake pur Dart avec déplacement, croissance, score, pause et collisions |
 | UI / écrans | **À confirmer** | Deux pages ont été annoncées comme produites dans le contexte du projet, mais les maquettes ne sont pas accessibles dans ce dépôt |
 | `AppInitializer` | **À implémenter** | Non détecté |
 | Services et repositories | **À implémenter** | Non détectés |
