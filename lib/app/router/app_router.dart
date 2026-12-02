@@ -5,6 +5,7 @@ import '../../features/home/pages/home_page.dart';
 import '../../features/profile/pages/profile_placeholder_page.dart';
 import '../../features/settings/pages/settings_placeholder_page.dart';
 import '../../features/story/pages/story_placeholder_page.dart';
+import '../../game_world/rendering/game_world_preview_page.dart';
 
 GoRouter createAppRouter({required int playerId, required String pseudo}) {
   return GoRouter(
@@ -27,6 +28,10 @@ GoRouter createAppRouter({required int playerId, required String pseudo}) {
         path: '/profile',
         builder: (context, state) =>
             ProfilePlaceholderPage(playerId: playerId, pseudo: pseudo),
+      ),
+      GoRoute(
+        path: '/world-preview',
+        builder: (context, state) => const GameWorldPreviewPage(),
       ),
       GoRoute(
         path: '/settings',

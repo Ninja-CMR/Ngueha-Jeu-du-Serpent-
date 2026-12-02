@@ -31,6 +31,7 @@ class WorldObjectInstance {
     this.rotationRadians = 0,
     this.assetPath,
     this.properties = const WorldObjectProperties(),
+    this.visible = true,
   });
 
   final String id;
@@ -40,6 +41,7 @@ class WorldObjectInstance {
   final double rotationRadians;
   final String? assetPath;
   final WorldObjectProperties properties;
+  final bool visible;
 
   bool get isPositionValid => position.x.isFinite && position.y.isFinite;
 
@@ -53,6 +55,7 @@ class WorldObjectInstance {
     double? rotationRadians,
     String? assetPath,
     WorldObjectProperties? properties,
+    bool? visible,
   }) {
     return WorldObjectInstance(
       id: id ?? this.id,
@@ -62,6 +65,7 @@ class WorldObjectInstance {
       rotationRadians: rotationRadians ?? this.rotationRadians,
       assetPath: assetPath ?? this.assetPath,
       properties: properties ?? this.properties,
+      visible: visible ?? this.visible,
     );
   }
 }
