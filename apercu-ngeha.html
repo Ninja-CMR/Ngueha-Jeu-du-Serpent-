@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f2a">
+  <title>NGEHA — aperçu interactif</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --gold: #ffd35e;
+      --brown: #58351f;
+      --cream: #f5e5c4;
+      --green: #63bd45;
+      --shadow: 0 24px 70px #0009;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: #fff2d6;
+      background:
+        radial-gradient(ellipse at 75% 15%, #315c43 0, transparent 38%),
+        radial-gradient(ellipse at 15% 85%, #1b5148 0, transparent 40%),
+        #10231f;
+      font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .layout {
+      width: min(100%, 990px);
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) auto;
+      align-items: center;
+      gap: clamp(24px, 6vw, 76px);
+    }
+
+    .intro { max-width: 390px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border: 1px solid #eec45a66;
+      border-radius: 999px;
+      color: var(--gold);
+      background: #442b1b99;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 17px 0 9px;
+      color: #ffcf52;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: .96;
+      letter-spacing: -.04em;
+      text-shadow: 0 4px 0 #533018, 0 8px 18px #0008;
+    }
+    .intro > p {
+      margin: 0;
+      color: #e7dcc1;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .help-card {
+      margin-top: 21px;
+      padding: 16px;
+      border: 1px solid #d5ac5966;
+      border-radius: 16px;
+      background: #182b25cc;
+      box-shadow: 0 10px 30px #0003;
+    }
+    .help-card h2 {
+      margin: 0 0 9px;
+      color: var(--gold);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .help-card p {
+      margin: 5px 0;
+      color: #e5dfcd;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    kbd {
+      display: inline-block;
+      min-width: 22px;
+      padding: 2px 6px;
+      border: 1px solid #d3b16d66;
+      border-radius: 5px;
+      color: #fff1ca;
+      background: #402d20;
+      text-align: center;
+      font: 700 11px ui-monospace, monospace;
+    }
+    .tool-row {
+      display: grid;
+      gap: 8px;
+      margin-top: 13px;
+    }
+    .tool-button {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d6b66b55;
+      border-radius: 10px;
+      color: #f9e8bf;
+      background: #51351f;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: left;
+      transition: transform .15s, background .15s;
+    }
+    .tool-button:hover { transform: translateY(-1px); background: #694522; }
+    .tool-button.primary { color: #193322; background: #f1c74f; }
+    .note {
+      margin-top: 12px !important;
+      color: #b7c8b9 !important;
+      font-size: 10px !important;
+    }
+
+    .device {
+      position: relative;
+      height: min(88vh, 850px);
+      aspect-ratio: 9 / 16;
+      padding: 9px;
+      border: 1px solid #bca56f66;
+      border-radius: 34px;
+      background: linear-gradient(135deg, #30342f, #090d0d 55%, #35352e);
+      box-shadow: var(--shadow), inset 0 0 0 2px #ffffff0b;
+    }
+    .device::before {
+      content: "";
+      position: absolute;
+      z-index: 20;
+      top: 13px;
+      left: 50%;
+      width: 25%;
+      height: 17px;
+      border-radius: 0 0 12px 12px;
+      background: #080c0c;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      border-radius: 26px;
+      background: #173a2d;
+      isolation: isolate;
+      touch-action: manipulation;
+    }
+    .art {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      user-select: none;
+      pointer-events: none;
+    }
+    .hotspot {
+      position: absolute;
+      z-index: 5;
+      padding: 0;
+      border: 0;
+      border-radius: 12px;
+      color: transparent;
+      background: transparent;
+      cursor: pointer;
+    }
+    .hotspot:focus-visible, .node:focus-visible, .control:focus-visible {
+      outline: 3px solid #fff4b1;
+      outline-offset: 2px;
+    }
+    .badge {
+      position: absolute;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      border: 2px solid #382116;
+      border-radius: 10px;
+      color: #fff1ce;
+      background: #71431f;
+      box-shadow: 0 3px 0 #332016;
+      font-weight: 900;
+      text-shadow: 0 2px 2px #0008;
+    }
+
+    /* Carte des six niveaux */
+    .node {
+      position: absolute;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      width: 20%;
+      height: 11.4%;
+      padding: 0;
+      border: 3px solid #fff0bd;
+      border-radius: 50%;
+      color: white;
+      background: linear-gradient(#73c84c, #268442);
+      box-shadow: 0 5px 0 #422b18, 0 7px 12px #0008, inset 0 0 0 4px #ffffff25;
+      cursor: pointer;
+      font-size: clamp(20px, 5vh, 32px);
+      font-weight: 1000;
+      text-shadow: 0 2px 4px #0009;
+      transition: transform .15s, filter .15s;
+    }
+    .node:hover { z-index: 4; transform: scale(1.06); filter: brightness(1.12); }
+    .node.selected { outline: 3px solid #fff49a; outline-offset: 2px; }
+    .node.completed { background: linear-gradient(#6bd463, #198345); }
+    .node.locked { color: #e5e0d4; background: linear-gradient(#827f76, #45443f); }
+    .node.boss { background: linear-gradient(#ff7659, #b6322d); }
+    .node .boss-mark { display: block; font-size: .56em; line-height: .9; }
+    .n1 { left: 17%; top: 16%; }
+    .n2 { left: 54%; top: 23.5%; }
+    .n3 { left: 27%; top: 38%; }
+    .n4 { left: 57%; top: 48.5%; }
+    .n5 { left: 20%; top: 59.5%; }
+    .n6 { left: 57%; top: 69.5%; }
+    .map-card {
+      position: absolute;
+      z-index: 4;
+      left: 3%;
+      bottom: 1.2%;
+      width: 61%;
+      min-height: 8.6%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 3px 7px;
+      border: 2px solid #4e2f1d;
+      border-radius: 9px;
+      color: #59351d;
+      background: #f4e4c2;
+      box-shadow: 0 2px 5px #0005;
+      pointer-events: none;
+    }
+    .map-card strong {
+      overflow: hidden;
+      font-size: clamp(9px, 2.4vh, 14px);
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .map-card span {
+      overflow: hidden;
+      font-size: clamp(7px, 1.7vh, 10px);
+      font-weight: 800;
+      line-height: 1.3;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Détails de mission */
+    .detail-level {
+      position: absolute;
+      z-index: 2;
+      top: 13.2%;
+      left: 44%;
+      width: 12%;
+      color: #382417;
+      text-align: center;
+      font-size: clamp(18px, 4.5vh, 28px);
+      font-weight: 1000;
+      text-shadow: 0 1px #fff2c3;
+    }
+    .detail-title {
+      position: absolute;
+      z-index: 2;
+      top: 25.5%;
+      left: 10%;
+      width: 80%;
+      color: #ffd95d;
+      text-align: center;
+      font-size: clamp(11px, 3.2vh, 20px);
+      font-weight: 1000;
+      text-shadow: 2px 3px #44240d, -1px -1px #44240d;
+    }
+    .objective-copy {
+      position: absolute;
+      z-index: 2;
+      top: 38.1%;
+      left: 18%;
+      width: 73%;
+      height: 5.5%;
+      display: grid;
+      place-items: center;
+      color: #3a2819;
+      font-size: clamp(8px, 1.8vh, 12px);
+      font-weight: 900;
+      line-height: 1.15;
+      text-align: center;
+    }
+    .apple-value, .time-value {
+      position: absolute;
+      z-index: 2;
+      top: 50.1%;
+      width: 24%;
+      color: #392718;
+      font-size: clamp(14px, 3vh, 21px);
+      font-weight: 1000;
+      text-align: center;
+      text-shadow: 0 1px #fff2d5;
+    }
+    .apple-value { left: 17%; }
+    .time-value { left: 59%; }
+    .reward-copy {
+      position: absolute;
+      z-index: 2;
+      top: 69.1%;
+      left: 12%;
+      width: 67%;
+      color: #482d19;
+      font-size: clamp(8px, 1.8vh, 11px);
+      font-weight: 1000;
+      text-align: center;
+      text-shadow: 0 1px #fff0bd;
+    }
+
+    /* Plateau et commandes */
+    .game-hud-left {
+      position: absolute;
+      z-index: 2;
+      top: 2%;
+      left: 3%;
+      width: 55%;
+      height: 8.8%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 5px 8px;
+      border: 2px solid #432817;
+      border-radius: 11px;
+      color: #fff1cb;
+      background: #74441f;
+      box-shadow: 0 3px 0 #382214;
+      font-size: clamp(9px, 2.1vh, 13px);
+      font-weight: 900;
+    }
+    .game-hud-left .small { color: #ffe9ab; font-size: .75em; }
+    .game-hud-right {
+      position: absolute;
+      z-index: 2;
+      top: 2%;
+      left: 60%;
+      width: 27%;
+      display: grid;
+      gap: 4px;
+    }
+    .hud-pill {
+      min-height: 3.8vh;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 6px;
+      border: 2px solid #432817;
+      border-radius: 8px;
+      color: #fff2cc;
+      background: #74441f;
+      box-shadow: 0 2px 0 #382214;
+      font-size: clamp(9px, 2vh, 13px);
+      font-weight: 1000;
+    }
+    .board {
+      position: absolute;
+      z-index: 1;
+      left: 8.3%;
+      top: 29.4%;
+      width: 83.4%;
+      height: 47%;
+      overflow: hidden;
+    }
+    .board canvas { width: 100%; height: 100%; display: block; }
+    .control {
+      position: absolute;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      color: #fff;
+      background: #fff0;
+      cursor: pointer;
+    }
+    .control:active { background: #ffffff28; }
+    .c-up { left: 43%; top: 79%; width: 14%; height: 7%; }
+    .c-left { left: 32%; top: 86%; width: 12%; height: 7%; }
+    .c-right { left: 56%; top: 86%; width: 12%; height: 7%; }
+    .c-down { left: 43%; top: 93%; width: 14%; height: 7%; }
+    .pause-hit { position: absolute; z-index: 5; top: 2%; right: 2%; width: 12%; height: 6%; }
+
+    /* Fenêtres pause, échec et résultat */
+    .modal {
+      position: absolute;
+      z-index: 6;
+      left: 10%;
+      top: 24%;
+      width: 80%;
+      padding: 5% 6%;
+      border: 3px solid #ffd35e;
+      border-radius: 17px;
+      color: #fff1ce;
+      background: linear-gradient(155deg, #925a2c, #59361e 64%, #442b1c);
+      box-shadow: 0 10px 0 #332016, 0 16px 35px #000a;
+      text-align: center;
+    }
+    .modal h2 {
+      margin: 0 0 8px;
+      color: #ffd45b;
+      font-size: clamp(21px, 5vh, 36px);
+      line-height: 1;
+      text-shadow: 2px 4px #382016;
+    }
+    .modal p {
+      margin: 7px 0;
+      color: #f2e4c8;
+      font-size: clamp(10px, 2.1vh, 14px);
+      font-weight: 800;
+    }
+    .action-button {
+      width: 100%;
+      min-height: clamp(36px, 8vh, 60px);
+      margin-top: 8px;
+      padding: 6px 8px;
+      border: 2px solid #4b2b18;
+      border-radius: 11px;
+      color: #fff;
+      background: linear-gradient(#79d64a, #27903d);
+      box-shadow: 0 3px 0 #362214;
+      cursor: pointer;
+      font-size: clamp(11px, 2.8vh, 18px);
+      font-weight: 1000;
+      text-shadow: 0 2px 3px #0007;
+    }
+    .action-button.gold { color: #412915; background: linear-gradient(#ffe27a, #e1a632); text-shadow: none; }
+    .action-button.dark { background: linear-gradient(#815126, #56351f); }
+    .action-button:hover { filter: brightness(1.08); }
+    .detail-hit { position: absolute; z-index: 5; left: 9%; top: 77%; width: 82%; height: 10%; }
+    .close-hit { position: absolute; z-index: 5; top: 12%; right: 4%; width: 13%; height: 8%; }
+    .result-head {
+      position: absolute;
+      z-index: 2;
+      top: 8%;
+      left: 9%;
+      width: 82%;
+      color: #ffdb61;
+      font-size: clamp(18px, 4.5vh, 31px);
+      font-weight: 1000;
+      text-align: center;
+      text-shadow: 2px 3px #512a17;
+    }
+    .result-score {
+      position: absolute;
+      z-index: 2;
+      top: 45.7%;
+      left: 30%;
+      width: 40%;
+      color: white;
+      font-size: clamp(26px, 7vh, 48px);
+      font-weight: 1000;
+      text-align: center;
+      text-shadow: 2px 3px #472919;
+    }
+    .result-food, .result-bonus {
+      position: absolute;
+      z-index: 2;
+      left: 71%;
+      width: 19%;
+      color: #3d2918;
+      font-size: clamp(12px, 2.7vh, 19px);
+      font-weight: 1000;
+      text-align: center;
+    }
+    .result-food { top: 54%; }
+    .result-bonus { top: 61.2%; color: #318b45; }
+    .result-buttons {
+      position: absolute;
+      z-index: 5;
+      left: 10%;
+      top: 74.4%;
+      width: 80%;
+      height: 9%;
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: 4%;
+    }
+    .result-buttons button {
+      border: 0;
+      border-radius: 10px;
+      color: transparent;
+      background: transparent;
+      cursor: pointer;
+    }
+    .final-hit { position: absolute; z-index: 5; left: 56%; top: 90%; width: 38%; height: 9%; }
+    .dialogue {
+      position: absolute;
+      z-index: 3;
+      top: 34.8%;
+      left: 7%;
+      width: 86%;
+      min-height: 15%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border: 1px solid #d7bc83;
+      border-radius: 9px;
+      color: #54351f;
+      background: #f5e6c9f5;
+      box-shadow: 0 2px 6px #0003;
+      font-size: clamp(8px, 1.7vh, 12px);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .dialogue strong { color: #a64b37; }
+    .ending-progress {
+      position: absolute;
+      z-index: 3;
+      left: 69%;
+      top: 59.1%;
+      width: 18%;
+      color: #3c291a;
+      font-size: clamp(12px, 2.4vh, 17px);
+      font-weight: 1000;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      body { padding: 14px; }
+      .layout { grid-template-columns: 1fr auto; gap: 12px; }
+      .intro { width: min(38vw, 260px); }
+      h1 { font-size: clamp(26px, 5vw, 38px); }
+      .intro > p { font-size: 12px; }
+      .help-card { padding: 11px; }
+      .device { height: min(86vh, 760px); }
+      .tool-button { font-size: 11px; }
+    }
+    @media (max-width: 560px) {
+      body { display: block; padding: 15px 10px 22px; }
+      .layout { display: flex; flex-direction: column; gap: 16px; }
+      .intro { width: min(100%, 430px); max-width: 430px; }
+      .intro h1 { margin-top: 10px; font-size: 32px; }
+      .intro > p { font-size: 12px; }
+      .help-card { margin-top: 11px; }
+      .help-card p:nth-of-type(n+2) { display: none; }
+      .device { height: min(78vh, 700px); max-height: 700px; }
+      .tool-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-height: 650px) and (min-width: 561px) {
+      body { padding: 10px; }
+      .device { height: 94vh; }
+      .help-card { margin-top: 10px; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="intro" aria-label="À propos de l’aperçu">
+      <span class="eyebrow">● Aperçu jouable</span>
+      <h1>NGEHA</h1>
+      <p>Parcours les écrans du projet et essaie le Snake dans le navigateur. La campagne reprend les six objectifs, le déblocage des niveaux, le bonus rapide et le boss final.</p>
+      <div class="help-card">
+        <h2>Comment jouer</h2>
+        <p><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> ou <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> pour diriger le serpent. Le glissement tactile fonctionne aussi.</p>
+        <p>Ramasse les pommes, évite les rochers, buissons, troncs et le boss. La progression de cet aperçu est conservée dans ce navigateur.</p>
+        <div class="tool-row">
+          <button class="tool-button primary" id="unlockDemo">Aperçu : ouvrir les 6 niveaux</button>
+          <button class="tool-button" id="resetDemo">Réinitialiser la progression</button>
+        </div>
+        <p class="note">Le bouton d’aperçu déverrouille les niveaux uniquement dans cette démonstration HTML. Le jeu Flutter conserve le déblocage normal après chaque victoire.</p>
+      </div>
+    </section>
+
+    <div class="device" aria-label="Téléphone de démonstration">
+      <div class="screen" id="screen" role="application" aria-label="Interface interactive NGEHA"></div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const image = (page) => `assets/images/maquettes/page-${String(page).padStart(2, '0')}.png`;
+      const missions = [
+        { level: 1, title: 'Niveau 1', goal: 15, description: 'Récoltez 15 pommes.' },
+        { level: 2, title: 'Niveau 2', goal: 38, description: 'Récoltez 38 pommes.' },
+        { level: 3, title: 'Le chemin des rochers', goal: 16, description: 'Récoltez 16 pommes en évitant les obstacles.' },
+        { level: 4, title: 'Niveau 4', goal: 20, description: 'Récoltez 20 pommes.' },
+        { level: 5, title: 'Niveau 5', goal: 25, description: 'Récoltez 25 pommes.' },
+        { level: 6, title: 'Le boss final', goal: 20, description: 'Évitez le boss et récoltez 20 pommes pour le vaincre.', boss: true },
+      ];
+      const progressKey = 'ngeha-story-preview-v1';
+      const emptyProgress = () => ({ unlocked: 1, completed: [], best: {} });
+      const readProgress = () => {
+        try {
+          const stored = JSON.parse(localStorage.getItem(progressKey) || 'null');
+          if (!stored || !Array.isArray(stored.completed)) return emptyProgress();
+          return {
+            unlocked: Math.max(1, Math.min(6, Number(stored.unlocked) || 1)),
+            completed: stored.completed.filter((level) => Number.isInteger(level) && level >= 1 && level <= 6),
+            best: stored.best && typeof stored.best === 'object' ? stored.best : {},
+          };
+        } catch {
+          return emptyProgress();
+        }
+      };
+
+      const screen = document.getElementById('screen');
+      let progress = readProgress();
+      let currentScreen = 'home';
+      let selectedLevel = 1;
+      let game = null;
+      let moveTimer = null;
+      let clockTimer = null;
+      let pointerStart = null;
+      let result = null;
+      let classicBest = 0;
+
+      const saveProgress = () => {
+        try { localStorage.setItem(progressKey, JSON.stringify(progress)); } catch {}
+      };
+      const currentMission = (level = selectedLevel) => missions[level - 1];
+      const fmtTime = (seconds) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+      const completed = (level) => progress.completed.includes(level);
+      const stopTimers = () => {
+        clearInterval(moveTimer);
+        clearInterval(clockTimer);
+        moveTimer = null;
+        clockTimer = null;
+      };
+
+      const frame = (page, content = '') =>
+        `<img class="art" src="${image(page)}" alt="" draggable="false">${content}`;
+      const hit = (action, label, style) =>
+        `<button class="hotspot" data-action="${action}" aria-label="${label}" title="${label}" style="${style}"></button>`;
+
+      function renderHome() {
+        return frame(1,
+          hit('modes', 'Jouer à NGEHA', 'left:18%;top:88%;width:64%;height:10%') +
+          hit('settings', 'Réglages', 'left:85%;top:2%;width:13%;height:8%'));
+      }
+
+      function renderModes() {
+        return frame(2,
+          hit('home', 'Retour à l’accueil', 'left:6%;top:5%;width:13%;height:9%') +
+          hit('story', 'Choisir le mode histoire', 'left:7%;top:46%;width:86%;height:24%') +
+          hit('classic', 'Choisir le mode classique', 'left:7%;top:72%;width:86%;height:24%'));
+      }
+
+      function renderIntro() {
+        return frame(3,
+          hit('map', 'Passer le prologue', 'left:74%;top:2%;width:22%;height:8%') +
+          hit('map', 'Partir à l’aventure', 'left:10%;top:88%;width:80%;height:10%'));
+      }
+
+      function renderMap() {
+        const firstOpen = missions.find((mission) => mission.level <= progress.unlocked && !completed(mission.level));
+        if (selectedLevel < 1 || selectedLevel > progress.unlocked) {
+          selectedLevel = firstOpen ? firstOpen.level : progress.unlocked;
+        }
+        if (selectedLevel > progress.unlocked) selectedLevel = progress.unlocked;
+        const selected = currentMission();
+        const positions = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'];
+        const nodes = missions.map((mission, index) => {
+          const isOpen = mission.level <= progress.unlocked;
+          const isDone = completed(mission.level);
+          const classes = ['node', positions[index]];
+          if (!isOpen) classes.push('locked');
+          if (isDone) classes.push('completed');
+          if (mission.boss && isOpen && !isDone) classes.push('boss');
+          if (mission.level === selectedLevel) classes.push('selected');
+          const mark = !isOpen ? '🔒' : isDone ? '✓' : mission.boss ? '<span class="boss-mark">♛</span>6' : mission.level;
+          return `<button class="${classes.join(' ')}" data-action="select-level" data-level="${mission.level}" aria-label="${isOpen ? 'Niveau ' + mission.level : 'Niveau ' + mission.level + ', verrouillé'}">${mark}</button>`;
+        }).join('');
+        const record = Number(progress.best[selected.level] || 0);
+        const card = `<div class="map-card"><strong>${selected.title}${completed(selected.level) ? ' · TERMINÉ' : ''}</strong><span>★ ${selected.goal} pommes · 08:00 · Record ${record}</span></div>`;
+        return frame(4, nodes + card +
+          hit('modes', 'Retour aux modes', 'left:3%;top:2%;width:14%;height:9%') +
+          hit('open-selected', `Ouvrir ${selected.title}`, 'left:65%;top:90%;width:33%;height:9%'));
+      }
+
+      function renderDetails(level) {
+        const mission = currentMission(level);
+        selectedLevel = mission.level;
+        const description = mission.boss
+          ? 'Évitez le boss et récoltez 20 pommes avant la fin du temps.'
+          : `${mission.description} Vous avez 8 minutes.`;
+        const record = Number(progress.best[level] || 0);
+        return frame(5,
+          `<div class="detail-level">${level}</div>
+           <div class="detail-title">${mission.title.toUpperCase()}</div>
+           <div class="objective-copy">${description}</div>
+           <div class="apple-value">${mission.goal}</div>
+           <div class="time-value">08:00</div>
+           <div class="reward-copy">+5 POMMES AVANT 02:00 · RECORD ${record}</div>
+           ${hit('map', 'Fermer les détails', 'left:84%;top:12%;width:13%;height:8%')}
+           ${hit('start-story', `Commencer le niveau ${level}`, 'left:9%;top:77%;width:82%;height:10%')}`);
+      }
+
+      function renderGame() {
+        const isStory = game.mode === 'story';
+        const mission = isStory ? currentMission(game.level) : null;
+        const goal = mission ? mission.goal : '∞';
+        const label = mission ? (mission.boss ? 'BOSS FINAL' : `NIVEAU ${mission.level}`) : 'MODE CLASSIQUE';
+        return frame(6,
+          `<div class="game-hud-left"><span>${label}</span><span class="small">🍎 <span id="foodValue">${game.foods}/${goal}</span> · ${isStory ? 'OBJECTIF' : 'FRUITS'}</span></div>
+           <div class="game-hud-right">
+             <div class="hud-pill">⭐ <span id="scoreValue">${game.score}</span></div>
+             <div class="hud-pill">◷ <span id="timeValue">${isStory ? fmtTime(game.remaining) : fmtTime(game.elapsed)}</span></div>
+           </div>
+           <div class="board"><canvas id="boardCanvas" aria-label="Plateau Snake"></canvas></div>
+           <button class="control c-up" data-action="direction" data-dir="up" aria-label="Haut"></button>
+           <button class="control c-left" data-action="direction" data-dir="left" aria-label="Gauche"></button>
+           <button class="control c-right" data-action="direction" data-dir="right" aria-label="Droite"></button>
+           <button class="control c-down" data-action="direction" data-dir="down" aria-label="Bas"></button>
+           ${hit('pause', 'Mettre en pause', 'right:2%;top:2%;width:12%;height:6%')}`);
+      }
+
+      function renderPause() {
+        const isStory = game && game.mode === 'story';
+        const mission = isStory ? currentMission(game.level) : null;
+        return frame(7,
+          `<div class="modal">
+             <h2>PAUSE</h2>
+             <p>${mission ? mission.title : 'Mode classique'} · ${game ? game.foods : 0}/${mission ? mission.goal : '∞'} pommes · ${game ? (isStory ? fmtTime(game.remaining) : fmtTime(game.elapsed)) : '00:00'}</p>
+             <button class="action-button" data-action="resume">▶ Continuer</button>
+             <button class="action-button gold" data-action="retry">↻ Recommencer</button>
+             <button class="action-button dark" data-action="return-map">⌂ Retour à la carte</button>
+           </div>`);
+      }
+
+      function renderFailure() {
+        const isStory = game && game.mode === 'story';
+        const mission = isStory ? currentMission(game.level) : null;
+        return frame(7,
+          `<div class="modal">
+             <h2>${mission ? 'MISSION ÉCHOUÉE' : 'PARTIE TERMINÉE'}</h2>
+             <p>${mission ? mission.title + ' · ' : ''}${game ? game.foods : 0}/${mission ? mission.goal : '∞'} pommes</p>
+             <p>Score : ${game ? game.score : 0}</p>
+             <button class="action-button gold" data-action="retry">↻ Réessayer</button>
+             <button class="action-button dark" data-action="return-map">⌂ Retour au menu</button>
+           </div>`);
+      }
+
+      function renderComplete() {
+        const mission = currentMission(result.level);
+        return frame(8,
+          `<div class="result-head">${result.level === 6 ? 'BOSS VAINCU !' : `NIVEAU ${result.level} TERMINÉ !`}</div>
+           <div class="result-score">${result.score}</div>
+           <div class="result-food">${result.foods}/${mission.goal}</div>
+           <div class="result-bonus">+${result.bonus}</div>
+           <div class="result-buttons">
+             <button data-action="retry" aria-label="Rejouer le niveau"></button>
+             <button data-action="continue" aria-label="Continuer"></button>
+           </div>`);
+      }
+
+      function renderFinalChapter() {
+        return frame(9,
+          `<div class="modal" style="top:77%;left:5%;width:90%;padding:2%;background:#f4e4c2;color:#58351f">
+             <h2 style="font-size:clamp(16px,3.8vh,26px)">CHAPITRE FINAL</h2>
+             <p style="color:#58351f">Le boss est vaincu. Ngeha retrouve Samantha et son âme sœur dans les jardins du palais.</p>
+           </div>
+           ${hit('epilogue', 'Voir le dialogue final', 'left:56%;top:91%;width:38%;height:8%')}`);
+      }
+
+      function renderEpilogue() {
+        return frame(10,
+          `<div class="dialogue">
+             <div><strong>Samantha :</strong> « Vous avez tenu bon. Votre chemin vous a réunis. »</div>
+             <div><strong>Ngeha :</strong> « Je t’ai enfin retrouvée. Je n’abandonnerai plus. »</div>
+             <div><strong>Âme sœur :</strong> « À présent, notre histoire commence ensemble. »</div>
+           </div>
+           <div class="ending-progress">18/18</div>
+           ${hit('story', 'Rejouer l’histoire', 'left:8%;top:79%;width:84%;height:8%')}
+           ${hit('map', 'Explorer les niveaux', 'left:8%;top:89%;width:84%;height:9%')}`);
+      }
+
+      function renderSettings() {
+        return frame(1,
+          `<div class="modal" style="top:32%">
+             <h2>RÉGLAGES</h2>
+             <p>Son : aperçu visuel uniquement</p>
+             <button class="action-button" data-action="home">Retour</button>
+           </div>`);
+      }
+
+      function render() {
+        const renderers = {
+          home: renderHome,
+          modes: renderModes,
+          intro: renderIntro,
+          map: renderMap,
+          details: () => renderDetails(selectedLevel),
+          game: renderGame,
+          pause: renderPause,
+          failed: renderFailure,
+          complete: renderComplete,
+          final: renderFinalChapter,
+          epilogue: renderEpilogue,
+          settings: renderSettings,
+        };
+        screen.innerHTML = (renderers[currentScreen] || renderHome)();
+        screen.dataset.screen = currentScreen;
+        if (currentScreen === 'game') setupGameCanvas();
+      }
+
+      function navigate(name) {
+        if (name !== 'game' && name !== 'pause' && name !== 'failed') stopTimers();
+        currentScreen = name;
+        render();
+      }
+
+      function showDetails(level) {
+        if (level > progress.unlocked) {
+          window.alert(`Termine le niveau ${level - 1} pour débloquer celui-ci.`);
+          return;
+        }
+        selectedLevel = level;
+        navigate('details');
+      }
+
+      const columns = 20;
+      const rows = 20;
+      const fixedObstacles = [
+        { x: 14, y: 5, kind: 'rock' },
+        { x: 2, y: 7, kind: 'bush' },
+        { x: 16, y: 10, kind: 'bush' },
+        { x: 3, y: 16, kind: 'rock' },
+        { x: 12, y: 17, kind: 'log' },
+        { x: 13, y: 17, kind: 'log' },
+        { x: 14, y: 17, kind: 'log' },
+        { x: 18, y: 15, kind: 'bush' },
+      ];
+      const bossCorners = [{ x: 11, y: 3 }, { x: 6, y: 3 }, { x: 6, y: 12 }, { x: 11, y: 12 }];
+      const sameCell = (a, b) => a && b && a.x === b.x && a.y === b.y;
+      const cellsOfBoss = (origin) => {
+        const result = [];
+        for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) result.push({ x: origin.x + x, y: origin.y + y });
+        return result;
+      };
+      const randomInt = (max) => Math.floor(Math.random() * max);
+
+      function startGame(level, mode = 'story') {
+        stopTimers();
+        const mission = mode === 'story' ? currentMission(level) : null;
+        game = {
+          level,
+          mode,
+          foods: 0,
+          score: 0,
+          elapsed: 0,
+          remaining: 480,
+          snake: [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }],
+          direction: 'right',
+          queuedDirection: 'right',
+          food: null,
+          boss: mission && mission.boss ? { ...bossCorners[0] } : null,
+          bossTarget: 1,
+          bossSteps: 0,
+        };
+        placeFood();
+        currentScreen = 'game';
+        render();
+        moveTimer = setInterval(moveSnake, 180);
+        clockTimer = setInterval(tickClock, 1000);
+      }
+
+      function blocked(point) {
+        return fixedObstacles.some((item) => item.x === point.x && item.y === point.y) ||
+          (game.boss && cellsOfBoss(game.boss).some((cell) => sameCell(cell, point)));
+      }
+
+      function placeFood() {
+        const free = [];
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < columns; x++) {
+            const point = { x, y };
+            if (!game.snake.some((part) => sameCell(part, point)) && !blocked(point)) free.push(point);
+          }
+        }
+        game.food = free.length ? free[randomInt(free.length)] : null;
+      }
+
+      function moveSnake() {
+        if (!game || currentScreen !== 'game') return;
+        game.direction = game.queuedDirection;
+        const vectors = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
+        const [dx, dy] = vectors[game.direction];
+        const head = { x: game.snake[0].x + dx, y: game.snake[0].y + dy };
+        const eats = sameCell(head, game.food);
+        const body = eats ? game.snake : game.snake.slice(0, -1);
+        if (head.x < 0 || head.x >= columns || head.y < 0 || head.y >= rows ||
+            blocked(head) || body.some((part) => sameCell(part, head))) {
+          endGame(false);
+          return;
+        }
+        game.snake.unshift(head);
+        if (eats) {
+          game.foods++;
+          game.score += 100;
+          const goal = game.mode === 'story' ? currentMission(game.level).goal : Infinity;
+          if (game.foods >= goal) {
+            endGame(true);
+            return;
+          }
+          placeFood();
+        } else {
+          game.snake.pop();
+        }
+        if (game.boss && ++game.bossSteps % 3 === 0) {
+          moveBoss();
+          if (cellsOfBoss(game.boss).some((cell) => game.snake.some((part) => sameCell(part, cell)))) {
+            endGame(false);
+            return;
+          }
+        }
+        drawBoard();
+        updateHud();
+      }
+
+      function moveBoss() {
+        const target = bossCorners[game.bossTarget];
+        const current = game.boss;
+        if (current.x !== target.x) current.x += target.x > current.x ? 1 : -1;
+        else current.y += target.y > current.y ? 1 : -1;
+        if (sameCell(current, target)) game.bossTarget = (game.bossTarget + 1) % bossCorners.length;
+      }
+
+      function tickClock() {
+        if (!game || currentScreen !== 'game') return;
+        game.elapsed++;
+        if (game.mode === 'story') {
+          game.remaining--;
+          if (game.remaining <= 0) {
+            game.remaining = 0;
+            updateHud();
+            endGame(false);
+            return;
+          }
+        }
+        updateHud();
+      }
+
+      function endGame(won) {
+        stopTimers();
+        if (game.mode === 'story' && won) {
+          const bonus = game.elapsed < 120 ? 5 : 0;
+          const totalScore = game.score + bonus * 100;
+          progress.completed = Array.from(new Set([...progress.completed, game.level]));
+          progress.unlocked = Math.max(progress.unlocked, Math.min(6, game.level + 1));
+          progress.best[game.level] = Math.max(Number(progress.best[game.level] || 0), totalScore);
+          selectedLevel = Math.min(6, game.level + 1);
+          saveProgress();
+          result = { level: game.level, foods: game.foods, score: totalScore, bonus };
+          navigate('complete');
+          return;
+        }
+        if (game.mode === 'classic') {
+          classicBest = Math.max(classicBest, game.score);
+        }
+        navigate('failed');
+      }
+
+      function pauseGame() {
+        if (!game || currentScreen !== 'game') return;
+        stopTimers();
+        navigate('pause');
+      }
+
+      function resumeGame() {
+        if (!game) return;
+        currentScreen = 'game';
+        render();
+        moveTimer = setInterval(moveSnake, 180);
+        clockTimer = setInterval(tickClock, 1000);
+      }
+
+      function setupGameCanvas() {
+        const canvas = document.getElementById('boardCanvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * ratio);
+        canvas.height = Math.round(rect.height * ratio);
+        const context = canvas.getContext('2d');
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        drawBoard();
+        canvas.addEventListener('pointerdown', (event) => {
+          pointerStart = { x: event.clientX, y: event.clientY };
+        });
+        canvas.addEventListener('pointerup', (event) => {
+          if (!pointerStart) return;
+          const dx = event.clientX - pointerStart.x;
+          const dy = event.clientY - pointerStart.y;
+          pointerStart = null;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+          setDirection(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+        });
+      }
+
+      function drawBoard() {
+        const canvas = document.getElementById('boardCanvas');
+        if (!canvas || !game) return;
+        const context = canvas.getContext('2d');
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        const cellW = width / columns;
+        const cellH = height / rows;
+        context.clearRect(0, 0, width, height);
+        const gradient = context.createLinearGradient(0, 0, width, height);
+        gradient.addColorStop(0, '#82d84d');
+        gradient.addColorStop(1, '#6fc13f');
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, width, height);
+
+        for (const obstacle of fixedObstacles) drawObstacle(context, obstacle, cellW, cellH);
+        if (game.boss) drawBoss(context, game.boss, cellW, cellH);
+        if (game.food) drawApple(context, game.food, cellW, cellH);
+        drawSnake(context, cellW, cellH);
+      }
+
+      function drawObstacle(context, obstacle, cellW, cellH) {
+        const x = (obstacle.x + .5) * cellW;
+        const y = (obstacle.y + .5) * cellH;
+        if (obstacle.kind === 'log') {
+          if (obstacle.x !== 12) return;
+          context.fillStyle = '#74411f';
+          roundRect(context, obstacle.x * cellW, obstacle.y * cellH + cellH * .22, cellW * 2.92, cellH * .56, cellH * .2);
+          context.fill();
+          context.strokeStyle = '#d4a05a';
+          context.lineWidth = 2;
+          context.stroke();
+          context.fillStyle = '#d6ad70';
+          context.beginPath();
+          context.arc((obstacle.x + 2.72) * cellW, (obstacle.y + .5) * cellH, cellH * .22, 0, Math.PI * 2);
+          context.fill();
+          return;
+        }
+        if (obstacle.kind === 'bush') {
+          context.fillStyle = '#185b35';
+          context.beginPath();
+          context.arc(x, y, cellW * .42, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = '#2d9147';
+          context.beginPath();
+          context.arc(x - cellW * .08, y - cellH * .07, cellW * .29, 0, Math.PI * 2);
+          context.fill();
+          for (const [bx, by] of [[-.15, .06], [.12, -.02], [.08, .18]]) {
+            context.fillStyle = '#e9503b';
+            context.beginPath();
+            context.arc(x + bx * cellW, y + by * cellH, cellW * .07, 0, Math.PI * 2);
+            context.fill();
+          }
+          return;
+        }
+        context.fillStyle = '#716e65';
+        roundRect(context, x - cellW * .39, y - cellH * .35, cellW * .78, cellH * .72, cellW * .2);
+        context.fill();
+        context.strokeStyle = '#4a4942';
+        context.lineWidth = 1.5;
+        context.stroke();
+      }
+
+      function drawApple(context, point, cellW, cellH) {
+        const x = (point.x + .5) * cellW;
+        const y = (point.y + .52) * cellH;
+        context.fillStyle = '#e34235';
+        context.beginPath();
+        context.ellipse(x, y, cellW * .34, cellH * .31, 0, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = '#378e42';
+        context.beginPath();
+        context.ellipse(x + cellW * .15, y - cellH * .34, cellW * .16, cellH * .07, -.5, 0, Math.PI * 2);
+        context.fill();
+        context.strokeStyle = '#593519';
+        context.lineWidth = 1.5;
+        context.beginPath();
+        context.moveTo(x, y - cellH * .22);
+        context.lineTo(x + cellW * .02, y - cellH * .4);
+        context.stroke();
+      }
+
+      function drawBoss(context, origin, cellW, cellH) {
+        const cx = (origin.x + 1.5) * cellW;
+        const cy = (origin.y + 1.5) * cellH;
+        const r = Math.min(cellW, cellH) * 1.22;
+        context.fillStyle = '#552324';
+        context.beginPath();
+        context.arc(cx, cy, r, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = '#b63b32';
+        context.beginPath();
+        context.arc(cx, cy, r * .82, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = '#e7b94f';
+        for (const side of [-1, 1]) {
+          context.beginPath();
+          context.moveTo(cx + side * cellW * .62, cy - cellH * .48);
+          context.lineTo(cx + side * cellW * 1.05, cy - cellH * 1.18);
+          context.lineTo(cx + side * cellW * 1.1, cy - cellH * .3);
+          context.fill();
+          context.fillStyle = '#fff0bd';
+          context.beginPath();
+          context.ellipse(cx + side * cellW * .42, cy - cellH * .1, cellW * .12, cellH * .17, 0, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = '#261718';
+          context.beginPath();
+          context.arc(cx + side * cellW * .45, cy - cellH * .1, cellW * .045, 0, Math.PI * 2);
+          context.fill();
+          context.fillStyle = '#e7b94f';
+        }
+        context.strokeStyle = '#381a1b';
+        context.lineWidth = Math.max(1.5, cellW * .1);
+        context.beginPath();
+        context.arc(cx, cy + cellH * .28, cellW * .34, .15, Math.PI - .15);
+        context.stroke();
+      }
+
+      function drawSnake(context, cellW, cellH) {
+        const points = game.snake;
+        if (!points.length) return;
+        context.lineCap = 'round';
+        context.lineJoin = 'round';
+        context.beginPath();
+        for (let i = points.length - 1; i >= 0; i--) {
+          const x = (points[i].x + .5) * cellW;
+          const y = (points[i].y + .5) * cellH;
+          if (i === points.length - 1) context.moveTo(x, y);
+          else context.lineTo(x, y);
+        }
+        context.strokeStyle = '#07543c';
+        context.lineWidth = Math.min(cellW, cellH) * .82;
+        context.stroke();
+        context.strokeStyle = '#39bc82';
+        context.lineWidth = Math.min(cellW, cellH) * .64;
+        context.stroke();
+        const head = points[0];
+        const hx = (head.x + .5) * cellW;
+        const hy = (head.y + .5) * cellH;
+        context.fillStyle = '#6abf55';
+        roundRect(context, hx - cellW * .44, hy - cellH * .38, cellW * .9, cellH * .76, cellW * .3);
+        context.fill();
+        context.fillStyle = '#fff0a8';
+        context.beginPath();
+        context.arc(hx + cellW * .17, hy - cellH * .13, cellW * .1, 0, Math.PI * 2);
+        context.fill();
+        context.fillStyle = '#171a15';
+        context.beginPath();
+        context.arc(hx + cellW * .2, hy - cellH * .13, cellW * .045, 0, Math.PI * 2);
+        context.fill();
+      }
+
+      function roundRect(context, x, y, width, height, radius) {
+        context.beginPath();
+        context.roundRect(x, y, width, height, radius);
+      }
+
+      function updateHud() {
+        const score = document.getElementById('scoreValue');
+        const time = document.getElementById('timeValue');
+        const food = document.getElementById('foodValue');
+        if (score) score.textContent = game.score;
+        if (time) time.textContent = game.mode === 'story' ? fmtTime(game.remaining) : fmtTime(game.elapsed);
+        if (food) food.textContent = `${game.foods}/${game.mode === 'story' ? currentMission(game.level).goal : '∞'}`;
+      }
+
+      function setDirection(next) {
+        if (!game) return;
+        const opposite = { up: 'down', down: 'up', left: 'right', right: 'left' };
+        if (opposite[next] !== game.direction) game.queuedDirection = next;
+      }
+
+      screen.addEventListener('click', (event) => {
+        const target = event.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+        const level = Number(target.dataset.level);
+        switch (action) {
+          case 'modes': navigate('modes'); break;
+          case 'home': navigate('home'); break;
+          case 'story': navigate('intro'); break;
+          case 'map': navigate('map'); break;
+          case 'classic': startGame(0, 'classic'); break;
+          case 'settings': navigate('settings'); break;
+          case 'select-level':
+            if (level > progress.unlocked) {
+              window.alert(`Termine le niveau ${level - 1} pour débloquer celui-ci.`);
+            } else {
+              selectedLevel = level;
+              render();
+            }
+            break;
+          case 'open-selected': showDetails(selectedLevel); break;
+          case 'start-story': startGame(selectedLevel, 'story'); break;
+          case 'pause': pauseGame(); break;
+          case 'resume': resumeGame(); break;
+          case 'retry': startGame(game.mode === 'story' ? game.level : 0, game.mode); break;
+          case 'return-map': navigate(game && game.mode === 'story' ? 'map' : 'modes'); break;
+          case 'direction': setDirection(target.dataset.dir); break;
+          case 'continue':
+            if (result.level === 6) navigate('final');
+            else showDetails(result.level + 1);
+            break;
+          case 'epilogue': navigate('epilogue'); break;
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        const directions = {
+          ArrowUp: 'up', w: 'up', W: 'up',
+          ArrowRight: 'right', d: 'right', D: 'right',
+          ArrowDown: 'down', s: 'down', S: 'down',
+          ArrowLeft: 'left', a: 'left', A: 'left',
+        };
+        if (directions[event.key] && currentScreen === 'game') {
+          event.preventDefault();
+          setDirection(directions[event.key]);
+        } else if (event.key === 'Escape' && currentScreen === 'game') {
+          pauseGame();
+        }
+      });
+
+      document.getElementById('unlockDemo').addEventListener('click', () => {
+        progress.unlocked = 6;
+        saveProgress();
+        selectedLevel = 6;
+        navigate('map');
+      });
+      document.getElementById('resetDemo').addEventListener('click', () => {
+        progress = emptyProgress();
+        saveProgress();
+        selectedLevel = 1;
+        navigate('home');
+      });
+      window.addEventListener('resize', () => {
+        if (currentScreen === 'game') setupGameCanvas();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

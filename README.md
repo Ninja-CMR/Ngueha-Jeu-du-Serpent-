@@ -31,7 +31,7 @@ Jeu de serpent classique contextualisée camerounais , avec l'histoire de Ngueha
 - **Mode classique** : partie Snake indépendante de toute mission.
 - **Mode histoire** : missions organisées en chapitres, avec objectifs, déblocage et progression.
 
-> Statut global : setup initial Flutter créé dans le dépôt. Android et iOS sont configurés. SQLite, le profil joueur local, les repositories préparés et la navigation placeholder sont implémentés au niveau du setup; les mécaniques du jeu restent à développer.
+> Statut global : les dix illustrations des maquettes NGEHA sont intégrées comme ressources visuelles. Le mode histoire comporte maintenant six niveaux enchaînés, avec objectifs de 15, 38, 16, 20, 25 et 20 pommes, une limite de huit minutes par niveau et une progression sauvegardée dans SQLite. Une victoire débloque le niveau suivant ; terminer en moins de deux minutes accorde cinq pommes bonus. Le sixième niveau ajoute un boss mobile à éviter ; après 20 pommes, le joueur voit le chapitre final puis un dialogue entre Samantha, Ngeha et son âme sœur. Les builds mobiles et les tests automatisés restent à exécuter avec un SDK Flutter disponible.
 
 ## 2. Fonctionnalités et statuts
 
@@ -39,19 +39,19 @@ Jeu de serpent classique contextualisée camerounais , avec l'histoire de Ngueha
 |---|---|---|
 | Schéma SQLite des sept tables prévu | **Implémenté dans `ngueha.db`** | Tables et contraintes visibles dans la base |
 | Deux modes de référence | **Implémenté dans les données** | `CLASSIC` et `STORY` présents dans `modes_jeu` |
-| Profil joueur local | **Partiellement prévu** | Table `users` présente ; intégration Flutter non disponible |
-| Parties locales | **Partiellement prévu** | Table `parties` présente ; aucune application ou repository visible |
-| Progression par mode | **Partiellement prévu** | Table `progressions` présente ; aucune logique visible |
-| Chapitres et missions | **Partiellement prévu** | Tables présentes ; aucune donnée narrative visible |
-| Progression des missions | **Partiellement prévu** | Table `progressions_missions` présente ; aucune logique visible |
-| Application Flutter | **Non implémenté dans le dépôt fourni** | Aucun projet Flutter détecté |
-| GameEngine | **Non implémenté dans le dépôt fourni** | Aucun fichier Dart détecté |
-| UI / écrans | **À confirmer** | Deux pages ont été annoncées comme produites dans le contexte du projet, mais les maquettes ne sont pas accessibles dans ce dépôt |
-| `AppInitializer` | **À implémenter** | Non détecté |
-| Services et repositories | **À implémenter** | Non détectés |
-| Tests Flutter / SQLite | **À mettre en place** | Aucun dossier de tests ou framework Flutter détecté |
-| Migrations versionnées | **À valider** | Aucun fichier de migration ou outil détecté |
-| Workflow Git | **À valider** | Le dossier fourni n'est pas un dépôt Git et aucune convention n'est visible |
+| Profil joueur local | **Implémenté** | Création/récupération du profil local au démarrage |
+| Parties classiques locales | **Implémenté** | Parties en cours, terminées et abandonnées enregistrées dans SQLite |
+| Progression classique | **Implémenté** | Meilleur score, nombre de parties et score cumulé enregistrés et affichés |
+| Chapitres et missions | **Implémenté** | Un chapitre de six niveaux, objectifs progressifs et boss final sont initialisés dans SQLite |
+| Progression des missions | **Implémenté** | Le premier niveau est ouvert, chaque victoire débloque le suivant et les records sont conservés par mission |
+| Application Flutter | **Implémenté** | Application Flutter avec navigation et configuration Android/iOS |
+| Moteur Snake classique | **Implémenté** | Déplacement, directions, nourriture, croissance, score, collisions, pause et fin |
+| UI / écrans | **Maquettes intégrées** | Les dix écrans du PDF servent de références visuelles plein écran ; les zones d’action sont reliées à la navigation et les terrains de jeu sont rendus en direct |
+| `AppInitializer` | **Implémenté** | Initialisation SQLite et chargement du profil local |
+| Services et repositories | **Implémenté** | Le dépôt histoire enregistre les parties, l’état des missions, les déblocages et les meilleurs scores |
+| Tests Flutter / SQLite | **Présents, non exécutés** | Des tests couvrent les objectifs, le bonus, le déblocage, les records et les obstacles mobiles ; Flutter n’est pas disponible dans l’environnement courant |
+| Migrations versionnées | **À implémenter** | Schéma initial versionné ; migrations futures à ajouter au besoin |
+| Workflow Git | **Présent** | Dépôt Git actif |
 
 ## 3. Stack technique
 
@@ -61,14 +61,12 @@ Jeu de serpent classique contextualisée camerounais , avec l'histoire de Ngueha
 |---|---|---|
 | SQLite | Persistance locale | Base `ngueha.db` présente |
 | Git | Gestion collaborative du code | À initialiser ou à renseigner dans le dépôt réel |
-| Flutter | Application mobile | **Prévu ; projet non présent** |
-| Dart | Langage de Flutter | **Prévu ; SDK non vérifié** |
+| Flutter | Application mobile | Projet Flutter présent ; commande `flutter` non disponible dans l’environnement de validation |
+| Dart | Langage de Flutter | Sources Dart présentes ; commande `dart` non disponible dans l’environnement de validation |
 
 ### Packages
 
-Aucun `pubspec.yaml` n'est actuellement accessible. Aucun package Flutter, notamment aucun package SQLite, ne peut donc être documenté comme installé. La dépendance SQLite retenue devra être choisie puis validée par l'équipe.
-
-Exemples courants à valider : `sqflite` sous Android/iOS, ou package équivalent compatible avec les plateformes retenues. Ne pas ajouter de dépendance avant validation des besoins et de la configuration.
+Les dépendances sont déclarées dans `pubspec.yaml`. SQLite utilise `sqflite`; la navigation utilise `go_router`. Les tests de base de données s'appuient sur `sqflite_common_ffi`.
 
 ## 4. Architecture
 
@@ -224,11 +222,11 @@ modes_jeu
 2  STORY    Mode histoire
 ```
 
-`chapitres`, `missions`, les progressions et les parties ne contiennent aucune donnée enregistrée dans la base actuelle.
+Le chapitre `Le voyage de Ngeha` contient six missions : 15, 38, 16, 20, 25 puis 20 pommes. Chaque mission est limitée à 480 secondes. Une fin de niveau en moins de 120 secondes rapporte cinq pommes bonus, ajoutées au score ; elles ne remplacent pas les pommes nécessaires à l’objectif. Le niveau 6 comporte un boss mobile : il faut l’éviter et collecter 20 pommes pour le vaincre. Les victoires et records sont enregistrés dans `progressions_missions`; une victoire ouvre le niveau suivant. La fin de la campagne affiche le chapitre final et le dialogue entre Samantha, Ngeha et son âme sœur.
 
 ### Migrations
 
-Aucune migration versionnée ou fichier SQL source n'est actuellement présent dans le dossier accessible. Avant toute modification du schéma :
+Le schéma initial est versionné dans le code (`DatabaseSchema.currentVersion`), mais aucune migration incrémentale après la version 1 n'est encore définie. Avant toute modification du schéma :
 
 1. documenter l'évolution ;
 2. obtenir l'accord de l'équipe ;
@@ -599,17 +597,17 @@ Ne pas supprimer arbitrairement les modifications d'un autre membre.
 
 ### État actuel
 
-- aucun dossier `test/` ou `integration_test/` n'est visible ;
-- aucun fichier Dart ou test Flutter n'est accessible ;
-- aucun système de migration n'est visible ;
-- l'analyse statique n'est pas actuellement vérifiable.
+- tests unitaires du moteur Snake, de la campagne et des repositories SQLite présents dans `test/` ;
+- tests existants du profil, de l'initialisation et de l'environnement de jeu ;
+- l'analyse de l'éditeur ne signale pas d'erreur, mais les commandes `flutter`/`dart` et le contrôleur de tests VS Code sont indisponibles dans l'environnement courant, donc les tests n'ont pas pu être exécutés ici ;
+- seules les migrations initiales du schéma sont définies.
 
-### Tests à mettre en place
+### Couverture et validation restante
 
-- unitaires : engine, direction, collision, croissance, score, mission ;
-- repositories : lecture et écriture SQLite ;
+- unitaires : engine, direction, collision, croissance, score, bonus et déblocage de mission ;
+- repositories : lecture/écriture SQLite, progression et record par mission ;
 - services : création/récupération du profil ;
-- intégration : démarrage, persistance, mise à jour de progression ;
+- intégration : démarrage, persistance et mise à jour de progression (exécution à confirmer) ;
 - UI : navigation, états du jeu et interactions essentielles ;
 - base : contraintes, clés étrangères, trigger et migrations.
 
@@ -668,13 +666,14 @@ Une tâche doit être assez précise pour permettre au responsable d'identifier 
 
 ## 20. Direction artistique
 
-La direction artistique existe déjà et deux pages ont été produites. Elles constituent la référence visuelle du projet.
+La direction artistique et les dix écrans de référence sont fournis dans `assets/images/maquettes/`.
 
 - toute nouvelle page doit respecter cette DA ;
 - les composants doivent être cohérents avec ceux déjà réalisés ;
 - les écrans doivent être adaptés au mobile ;
 - les grandes modifications visuelles doivent être présentées en review ;
-- les fichiers de maquettes ne sont pas présents dans le dossier actuellement accessible et leur emplacement doit être communiqué par l'équipe.
+- les pages d’accueil, choix du mode, prologue, carte, détail de mission, jeu, pause, fin de niveau, chapitre final et épilogue utilisent les illustrations fournies comme références ;
+- les nouveaux éléments et les terrains de jeu doivent conserver les couleurs, ornements et proportions mobiles de ces références.
 
 ## 21. Documentation future
 

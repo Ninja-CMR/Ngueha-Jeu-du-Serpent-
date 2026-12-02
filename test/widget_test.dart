@@ -5,6 +5,7 @@ import 'package:ngeha/app/app_controller.dart';
 import 'package:ngeha/app/app_dependencies.dart';
 import 'package:ngeha/app/app_initializer.dart';
 import 'package:ngeha/app/app_state.dart';
+import 'package:ngeha/features/shared/widgets/maquette_page.dart';
 import 'package:ngeha/models/player.dart';
 
 class WidgetFakeDependencies implements AppDependencies {
@@ -31,7 +32,7 @@ class WidgetFakeDependencies implements AppDependencies {
 }
 
 void main() {
-  testWidgets('affiche l’écran de démarrage avant la HomePage', (
+  testWidgets('affiche l’accueil illustré et ouvre le prologue histoire', (
     WidgetTester tester,
   ) async {
     final controller = AppController(
@@ -40,15 +41,27 @@ void main() {
 
     await tester.pumpWidget(NgehaApp(controller: controller));
 
-    expect(find.text('NGEHA'), findsOneWidget);
     expect(find.text('Préparation du jeu'), findsOneWidget);
-    expect(find.text('Mode classique'), findsNothing);
+    expect(find.byType(MaquettePage), findsNothing);
 
     await tester.pump();
     await tester.pump();
 
     expect(controller.state.status, AppStartupStatus.ready);
-    expect(find.text('Mode classique'), findsOneWidget);
+    expect(find.byType(MaquettePage), findsOneWidget);
+    expect(find.bySemanticsLabel('Jouer'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Jouer'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Mode histoire'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Mode histoire'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Partir à l’aventure'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Partir à l’aventure'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Voir le niveau 3'), findsOneWidget);
   });
 
   testWidgets('affiche l’écran d’erreur avec une option Réessayer', (
