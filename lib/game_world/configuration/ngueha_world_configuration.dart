@@ -89,6 +89,51 @@ class NguehaWorldConfiguration {
           assetPath: 'assets/images/hut.jpeg',
         ),
       ),
+      ObjectPlacement(
+        instance: WorldObjectInstance(
+          id: 'tree-placement-1',
+          definitionId: 'tree-main',
+          position: WorldPosition(600, 300),
+          size: WorldSize(96, 128),
+          assetPath: 'assets/images/tree.png',
+        ),
+      ),
+      ObjectPlacement(
+        instance: WorldObjectInstance(
+          id: 'rock-placement-2',
+          definitionId: 'rock-main',
+          position: WorldPosition(400, 500),
+          size: WorldSize(72, 48),
+          assetPath: 'assets/images/rock.png',
+        ),
+      ),
+      ObjectPlacement(
+        instance: WorldObjectInstance(
+          id: 'bush-placement-2',
+          definitionId: 'bush-main',
+          position: WorldPosition(900, 600),
+          size: WorldSize(64, 64),
+          assetPath: 'assets/images/buisson.png',
+        ),
+      ),
+      ObjectPlacement(
+        instance: WorldObjectInstance(
+          id: 'hut-placement-2',
+          definitionId: 'hut-main',
+          position: WorldPosition(1300, 800),
+          size: WorldSize(160, 160),
+          assetPath: 'assets/images/hut.jpeg',
+        ),
+      ),
+      ObjectPlacement(
+        instance: WorldObjectInstance(
+          id: 'tree-placement-2',
+          definitionId: 'tree-main',
+          position: WorldPosition(700, 400),
+          size: WorldSize(96, 128),
+          assetPath: 'assets/images/tree.png',
+        ),
+      ),
     ];
 
     return const WorldConfiguration(

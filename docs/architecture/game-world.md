@@ -15,7 +15,7 @@ Les classes GameWorld indépendantes de Flutter décrivent les dimensions, défi
 
 ## Maquette
 
-La maquette complète sert de référence visuelle. Les PNG individuels ne sont pas présents dans `assets/`. Aucun placement précis ne peut donc être déclaré à partir d’assets absents sans fabrication. La première configuration centralisée conserve une dimension de référence de 1536 × 1024 et une zone de prévisualisation. Les coordonnées exactes doivent être ajoutées après découpage ou fourniture des assets individuels.
+La maquette complète sert de référence visuelle, mais aucun fichier de maquette n’est actuellement présent dans le dépôt. Les assets individuels disponibles sont intégrés dans une configuration centrale de 1536 × 1024 : sol, rivière, rochers, buissons, hutte et arbres. Les placements actuels sont déterministes et réutilisent les assets individuels; ils doivent être recalibrés visuellement dès que la maquette complète ou ses coordonnées sont fournies.
 
 ## Système de terrain
 

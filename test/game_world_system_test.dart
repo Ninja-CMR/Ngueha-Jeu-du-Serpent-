@@ -111,5 +111,23 @@ void main() {
     expect(configuration.worldHeight, 1024);
     expect(configuration.definitions, hasLength(4));
     expect(configuration.terrainZones, hasLength(2));
+    expect(configuration.terrainZones[0].id, 'ground-base');
+    expect(configuration.terrainZones[0].surface, 'ground');
+    expect(configuration.terrainZones[1].id, 'river-center');
+    expect(configuration.terrainZones[1].topLeft.x, 700);
+    expect(configuration.terrainZones[1].topLeft.y, 0);
+    expect(configuration.terrainZones[1].width, 120);
+    expect(configuration.terrainZones[1].height, 1024);
+    expect(configuration.terrainZones[1].walkable, false);
+    expect(configuration.placements, hasLength(8));
+    expect(
+      configuration.placements.map((placement) => placement.instance.assetPath),
+      containsAll(<String?>[
+        'assets/images/rock.png',
+        'assets/images/buisson.png',
+        'assets/images/hut.jpeg',
+        'assets/images/tree.png',
+      ]),
+    );
   });
 }
